@@ -23,6 +23,9 @@ async function generateReportPdf(report: WeeklyReport): Promise<Buffer> {
   const PDFDocument = (await import("pdfkit")).default;
   const regularFont = resolvePdfFont("DejaVuSans.ttf");
   const boldFont = resolvePdfFont("DejaVuSans-Bold.ttf");
+  if (!regularFont) {
+    throw new Error("PDF font DejaVuSans.ttf was not found");
+  }
 
   return new Promise((resolve, reject) => {
     // Set the embedded Unicode font during construction. PDFKit otherwise

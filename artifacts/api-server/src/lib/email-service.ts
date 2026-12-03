@@ -39,48 +39,48 @@ async function generateReportPdf(report: WeeklyReport): Promise<Buffer> {
 
     const pct = (n: number, total: number) =>
       total > 0 ? `${Math.round((n / total) * 100)} %` : "—";
-    const mealLabel = (m: string) => (m === "obed1" ? "Obed 1" : m === "obed2" ? "Obed 2" : m);
+    const mealLabel = (m: string) => (m === "obed1" ? "Oběd 1" : m === "obed2" ? "Oběd 2" : m);
 
     // Header
     doc
       .fontSize(20)
      .font(boldFont ?? "Helvetica-Bold")
-      .text("Tydeni prehled skolnich obedu", { align: "center" });
+      .text("Týdenní přehled školních obědů", { align: "center" });
    doc.fontSize(12).font(regularFont ?? "Helvetica").moveDown(0.5);
     doc
-      .text(`Tyden od: ${report.weekStart}`, { align: "center" })
-      .text(`Vygenerovano: ${new Date(report.generatedAt).toLocaleString("cs-CZ")}`, { align: "center" });
+      .text(`Týden od: ${report.weekStart}`, { align: "center" })
+      .text(`Vygenerováno: ${new Date(report.generatedAt).toLocaleString("cs-CZ")}`, { align: "center" });
 
     doc.moveDown().moveTo(50, doc.y).lineTo(545, doc.y).stroke().moveDown();
 
     // Summary
    doc.fontSize(14).font(boldFont ?? "Helvetica-Bold").text("Souhrn");
     doc.fontSize(11).font(regularFont ?? "Helvetica").moveDown(0.3);
-    doc.text(`Celkovy pocet hodnoceni: ${report.totalFeedback}`);
+    doc.text(`Celkový počet hodnocení: ${report.totalFeedback}`);
     doc.text(
-      `Pozitivni: ${report.positiveCount} (${pct(report.positiveCount, report.totalFeedback)})`
+      `Pozitivní: ${report.positiveCount} (${pct(report.positiveCount, report.totalFeedback)})`
     );
     doc.text(
-      `Neutralni: ${report.neutralCount} (${pct(report.neutralCount, report.totalFeedback)})`
+      `Neutrální: ${report.neutralCount} (${pct(report.neutralCount, report.totalFeedback)})`
     );
     doc.text(
-      `Negativni: ${report.negativeCount} (${pct(report.negativeCount, report.totalFeedback)})`
+      `Negativní: ${report.negativeCount} (${pct(report.negativeCount, report.totalFeedback)})`
     );
     if (report.bestMeal)
-      doc.moveDown(0.3).text(`Nejlepsi obed: ${mealLabel(report.bestMeal)}`);
+      doc.moveDown(0.3).text(`Nejlepší oběd: ${mealLabel(report.bestMeal)}`);
     if (report.worstMeal)
-      doc.text(`Nejhorsi obed: ${mealLabel(report.worstMeal)}`);
+      doc.text(`Nejhorší oběd: ${mealLabel(report.worstMeal)}`);
 
     // Meal breakdown
     const breakdown = (report.mealBreakdown ?? []) as MealBreakdownItem[];
     if (breakdown.length > 0) {
       doc.moveDown().moveTo(50, doc.y).lineTo(545, doc.y).stroke().moveDown();
-      doc.fontSize(14).font(boldFont ?? "Helvetica-Bold").text("Hodnoceni dle obeda");
+      doc.fontSize(14).font(boldFont ?? "Helvetica-Bold").text("Hodnocení dle oběda");
      doc.fontSize(11).font(regularFont ?? "Helvetica").moveDown(0.3);
       for (const item of breakdown) {
        doc.font(boldFont ?? "Helvetica-Bold").text(mealLabel(item.meal), { continued: false });
        doc.font(regularFont ?? "Helvetica").text(
-          `  Celkem: ${item.total}  |  Pozitivni: ${item.positive} (${pct(item.positive, item.total)})  |  Neutralni: ${item.neutral} (${pct(item.neutral, item.total)})  |  Negativni: ${item.negative} (${pct(item.negative, item.total)})`
+          `  Celkem: ${item.total}  |  Pozitivní: ${item.positive} (${pct(item.positive, item.total)})  |  Neutrální: ${item.neutral} (${pct(item.neutral, item.total)})  |  Negativní: ${item.negative} (${pct(item.negative, item.total)})`
         );
       }
     }
@@ -89,7 +89,7 @@ async function generateReportPdf(report: WeeklyReport): Promise<Buffer> {
     const comments = (report.topComments ?? []) as TopComment[];
     if (comments.length > 0) {
       doc.moveDown().moveTo(50, doc.y).lineTo(545, doc.y).stroke().moveDown();
-       doc.fontSize(14).font(boldFont ?? "Helvetica-Bold").text("Nejcastejsi komentare");
+       doc.fontSize(14).font(boldFont ?? "Helvetica-Bold").text("Nejčastější komentáře");
       doc.fontSize(11).font(regularFont ?? "Helvetica").moveDown(0.3);
       for (const c of comments.slice(0, 5)) {
         doc.text(`"${c.text}" (${mealLabel(c.meal)}, ${c.count}x)`);

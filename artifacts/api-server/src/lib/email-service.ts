@@ -19,7 +19,7 @@ function resolvePdfFont(fileName: string): string | null {
   return candidates.find((candidate) => existsSync(candidate)) ?? null;
 }
 
-async function generateReportPdf(report: WeeklyReport): Promise<Buffer> {
+export async function generateReportPdf(report: WeeklyReport): Promise<Buffer> {
   const PDFDocument = (await import("pdfkit")).default;
   const regularFont = resolvePdfFont("DejaVuSans.ttf");
   const boldFont = resolvePdfFont("DejaVuSans-Bold.ttf");
@@ -102,7 +102,7 @@ async function generateReportPdf(report: WeeklyReport): Promise<Buffer> {
 
 // ── HTML email body ──────────────────────────────────────────────────────────
 
-function buildEmailHtml(report: WeeklyReport): string {
+export function buildEmailHtml(report: WeeklyReport): string {
   const pct = (n: number, total: number) =>
     total > 0 ? `${Math.round((n / total) * 100)}&nbsp;%` : "—";
   const mealLabel = (m: string) => (m === "obed1" ? "Ob&#283;d 1" : m === "obed2" ? "Ob&#283;d 2" : m);

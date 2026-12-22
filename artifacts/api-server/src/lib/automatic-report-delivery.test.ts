@@ -128,7 +128,7 @@ test("sent and ambiguous rows cannot use the failed-state recovery path", () => 
   );
 });
 
-test("a stale claim token cannot replace a newer recovery claim", () => {
+test("an active recovery lease cannot be claimed again", () => {
   const original = delivery({ status: "failed", leaseExpiresAt: null });
   const firstPlan = planRecoveryClaim(
     original,
@@ -148,17 +148,23 @@ test("a stale claim token cannot replace a newer recovery claim", () => {
 
   assert.equal(recovered.claimToken, "winner-token");
   assert.equal(recovered.attemptCount, 2);
+
+  const recoveryAction = classifyDeliveryRecovery(
+    recovered,
+    new Date("2026-11-16T06:00:00.000Z"),
+  );
+
+  assert.equal(recoveryAction, "skip");
   assert.equal(
     planRecoveryClaim(
       recovered,
-      "prepare",
+      recoveryAction,
       "stale-loser-token",
       new Date("2026-11-16T06:00:00.000Z"),
     ),
     null,
   );
 });
-
 test("retry deadline keeps a one-hour reserve before Resend key expiry", () => {
   const firstStartedAt = new Date("2026-11-16T06:00:00.000Z");
   const deadlines = getResendDeadlines(firstStartedAt);

@@ -8,6 +8,13 @@
       "when": 1790430704243,
       "tag": "0000_fancy_red_hulk",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798293921493,
+      "tag": "0001_smiling_hemingway",
+      "breakpoints": true
     }
   ]
 }
